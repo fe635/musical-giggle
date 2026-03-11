@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>酸碱盐分类匹配小游戏</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1000px;
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            height: 90vh;
+            max-height: 900px;
+        }
+        
+        .header {
+            background: linear-gradient(90deg, #4b6cb7 0%, #182848 100%);
+            color: white;
+            padding: 15px 30px;
+            text-align: center;
+            position: relative;
+            flex-shrink: 0;
+        }
+        
+        .header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+        
+        .header h1 i {
+            color: #FFD700;
+        }
+        
+        .header p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        .main-game-area {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+            padding: 15px 20px;
+        }
+        
+        .left-panel {
+            flex: 1;
+            padding-right: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-width: 280px;
+        }
+        
+        .question-container {
+            background-color: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+            border: 3px solid #e9ecef;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 90px;
+        }
+        
+        .question {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #4b6cb7;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+            word-break: break-word;
+            line-height: 1.2;
+        }
+        
+        .options-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        
+        .option {
+            background-color: white;
+            border: 2px solid #dee2e6;
+            border-radius: 12px;
+            padding: 10px 8px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            min-height: 55px;
+            font-weight: 500;
+        }
+        
+        .option:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+            border-color: #4b6cb7;
+        }
+        
+        .right-panel {
+            width: 300px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            flex-shrink: 0;
+            gap: 10px;
+        }
+        
+        .cat-container {
+            height: 160px;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-shrink: 0;
+        }
+        
+        .cat-image-container {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            overflow: hidden;
+            position: relative;
+            border: 4px solid #FFB347;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+            background-color: #f8f9fa;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .default-cat-icon {
+            font-size: 4.5rem;
+            color: #FFB347;
+        }
+        
+        .cat-paw {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background-color: #FFB347;
+            border-radius: 50%;
+            top: 30px;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.2rem;
+            color: white;
+            z-index: 10;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+        
+        .cat-paw.left {
+            left: 25px;
+            transform: rotate(15deg);
+        }
+        
+        .cat-paw.right {
+            right: 25px;
+            transform: rotate(-15deg);
+        }
+        
+        .expression-overlay {
+            position: absolute;
+            bottom: 20px;
+            width: 130px;
+            height: 35px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 5;
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            padding: 0 10px;
+            border: 2px solid #FFB347;
+        }
+        
+        .expression-text {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .feedback-container {
+            background-color: #f8f9fa;
+            border-radius: 12px;
+            padding: 10px 15px;
+            text-align: center;
+            border: 3px solid #e9ecef;
+            box-shadow: 0 5px 12px rgba(0, 0, 0, 0.05);
+            flex-shrink: 0;
+            min-height: 75px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .feedback {
+            font-size: 1.6rem;
+            font-weight: bold;
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            line-height: 1.2;
+            word-break: break-word;
+        }
+        
+        .correct-feedback {
+            color: #2ecc71;
+        }
+        
+        .incorrect-feedback {
+            color: #e74c3c;
+        }
+        
+        .auto-next-notice {
+            font-size: 0.8rem;
+            color: #4b6cb7;
+            margin-top: 3px;
+            font-style: italic;
+        }
+        
+        .stats {
+            background-color: #f8f9fa;
+            padding: 12px;
+            border-radius: 12px;
+            border: 2px solid #e9ecef;
+            flex-shrink: 0;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        
+        .stat {
+            text-align: center;
+            background-color: white;
+            border-radius: 8px;
+            padding: 8px 5px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+        }
+        
+        .stat-value {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #4b6cb7;
+        }
+        
+        .stat-label {
+            font-size: 0.7rem;
+            color: #6c757d;
+            margin-top: 3px;
+        }
+        
+        .progress-container {
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        
+        .progress-bar {
+            height: 6px;
+            background-color: #e9ecef;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-bottom: 5px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4b6cb7 0%, #182848 100%);
+            width: 10%;
+            transition: width 0.5s ease;
+        }
+        
+        .progress-text {
+            font-size: 0.75rem;
+            color: #6c757d;
+        }
+        
+        .timer-container {
+            background-color: white;
+            border-radius: 8px;
+            padding: 8px;
+            text-align: center;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+        }
+        
+        .timer-value {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #e74c3c;
+        }
+        
+        .timer-label {
+            font-size: 0.7rem;
+            color: #6c757d;
+            margin-top: 3px;
+        }
+        
+        .cat-background {
+            position: absolute;
+            opacity: 0.05;
+            z-index: 0;
+            font-size: 6rem;
+            color: #4b6cb7;
+        }
+        
+        .cat-background-1 {
+            top: 150px;
+            left: 30px;
+            transform: rotate(-15deg);
+        }
+        
+        .cat-background-2 {
+            bottom: 100px;
+            right: 40px;
+            transform: rotate(15deg);
+        }
+        
+        .cat-background-3 {
+            top: 300px;
+            right: 100px;
+            transform: rotate(25deg);
+        }
+        
+        .correct {
+            border-color: #2ecc71;
+            background-color: rgba(46, 204, 113, 0.1);
+        }
+        
+        .incorrect {
+            border-color: #e74c3c;
+            background-color: rgba(231, 76, 60, 0.1);
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 12px;
+            color: #6c757d;
+            font-size: 0.75rem;
+            border-top: 1px solid #e9ecef;
+            flex-shrink: 0;
+        }
+        
+        /* 胜利信息弹窗 */
+        .victory-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(255, 255, 255, 0.95);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.5s ease;
+        }
+        
+        .victory-container.show {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .victory-content {
+            text-align: center;
+            padding: 30px 40px;
+            max-width: 80%;
+            background: linear-gradient(135deg, #FFD700 0%, #FFB347 100%);
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+        }
+        
+        .victory-title {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #4b6cb7;
+            margin-bottom: 15px;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.2);
+        }
+        
+        .victory-score {
+            font-size: 1.8rem;
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+        
+        .victory-cat {
+            font-size: 6rem;
+            color: white;
+            margin-bottom: 15px;
+            text-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .victory-message {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .continue-btn {
+            background: linear-gradient(90deg, #4b6cb7 0%, #182848 100%);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 10px 25px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(75, 108, 183, 0.3);
+        }
+        
+        .continue-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(75, 108, 183, 0.4);
+        }
+        
+        /* 响应式调整 */
+        @media (max-width: 900px) {
+            .container {
+                height: auto;
+                max-height: none;
+            }
+            
+            .main-game-area {
+                flex-direction: column;
+            }
+            
+            .left-panel {
+                padding-right: 0;
+                margin-bottom: 15px;
+                min-width: auto;
+                justify-content: flex-start;
+            }
+            
+            .right-panel {
+                width: 100%;
+                gap: 15px;
+            }
+            
+            .cat-container {
+                height: 150px;
+            }
+            
+            .cat-image-container {
+                width: 130px;
+                height: 130px;
+            }
+            
+            .question {
+                font-size: 2.2rem;
+            }
+            
+            .options-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .victory-title {
+                font-size: 2.2rem;
+            }
+            
+            .victory-message {
+                font-size: 1.6rem;
+            }
+            
+            .victory-cat {
+                font-size: 5rem;
+            }
+        }
+        
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .question {
+                font-size: 2rem;
+            }
+            
+            .option {
+                font-size: 1.1rem;
+                padding: 8px;
+                min-height: 50px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .feedback {
+                font-size: 1.4rem;
+            }
+            
+            .victory-title {
+                font-size: 1.8rem;
+            }
+            
+            .victory-message {
+                font-size: 1.4rem;
+            }
+            
+            .victory-cat {
+                font-size: 4rem;
+            }
+            
+            .victory-score {
+                font-size: 1.4rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 小猫背景图案 -->
+        <div class="cat-background cat-background-1">
+            <i class="fas fa-cat"></i>
+        </div>
+        <div class="cat-background cat-background-2">
+            <i class="fas fa-cat"></i>
+        </div>
+        <div class="cat-background cat-background-3">
+            <i class="fas fa-cat"></i>
+        </div>
+        
+        <!-- 游戏头部 -->
+        <div class="header">
+            <h1><i class="fas fa-flask"></i> 酸碱盐分类匹配 <i class="fas fa-paw"></i></h1>
+            <p>每组5题，随机抽取。小猫为你加油！</p>
+        </div>
+        
+        <!-- 主游戏区域 -->
+        <div class="main-game-area">
+            <!-- 左侧：题目和选项 -->
+            <div class="left-panel">
+                <div class="question-container">
+                    <div class="question" id="current-question">烧碱 (NaOH)</div>
+                </div>
+                
+                <div class="options-container" id="options-container">
+                    <!-- 四个选项将以两列形式显示 -->
+                </div>
+            </div>
+            
+            <!-- 右侧：小猫反馈和统计 -->
+            <div class="right-panel">
+                <!-- 小猫反馈区域 -->
+                <div class="cat-container">
+                    <div class="cat-image-container">
+                        <!-- 默认小猫图标 -->
+                        <div class="default-cat-icon">
+                            <i class="fas fa-cat"></i>
+                        </div>
+                    </div>
+                    <!-- 小猫爪子（用于正确反馈） -->
+                    <div class="cat-paw left" id="left-paw">
+                        <i class="fas fa-paw"></i>
+                    </div>
+                    <div class="cat-paw right" id="right-paw">
+                        <i class="fas fa-paw"></i>
+                    </div>
+                    <!-- 表情文字叠加层 -->
+                    <div class="expression-overlay">
+                        <div class="expression-text" id="expression-text">^_^</div>
+                    </div>
+                </div>
+                
+                <!-- 反馈区域 -->
+                <div class="feedback-container">
+                    <div class="feedback" id="feedback">
+                        请选择一个选项
+                    </div>
+                    <div class="auto-next-notice" id="auto-next-notice">
+                        答对后将自动进入下一题
+                    </div>
+                </div>
+                
+                <!-- 游戏统计 -->
+                <div class="stats">
+                    <div class="stats-grid">
+                        <div class="stat">
+                            <div class="stat-value" id="score">0</div>
+                            <div class="stat-label">得分</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value" id="correct-count">0</div>
+                            <div class="stat-label">正确</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value" id="incorrect-count">0</div>
+                            <div class="stat-label">错误</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value" id="questions-count">1/5</div>
+                            <div class="stat-label">进度</div>
+                        </div>
+                    </div>
+                    
+                    <div class="progress-container">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progress-fill"></div>
+                        </div>
+                        <div class="progress-text" id="progress-text">第1题，共5题</div>
+                    </div>
+                    
+                    <!-- 计时器 -->
+                    <div class="timer-container">
+                        <div class="timer-value" id="timer-value">00:00</div>
+                        <div class="timer-label">游戏时间</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 页脚 -->
+        <div class="footer">
+            <p>酸碱盐分类游戏 - 每组5题，随机不重复 | 答错可改正但不得分</p>
+        </div>
+        
+        <!-- 胜利信息弹窗 -->
+        <div class="victory-container" id="victory-container">
+            <div class="victory-content">
+                <div class="victory-title">一组完成！</div>
+                <div class="victory-score" id="victory-score">得分：0分</div>
+                <div class="victory-cat">
+                    <i class="fas fa-cat"></i>
+                </div>
+                <div class="victory-message" id="victory-message">小猫为你骄傲！</div>
+                <button class="continue-btn" id="continue-btn">再来一组</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 化学题目数据 - 物质类别分类（共18题，每个名称后都添加了化学式）
+        const allQuestions = [
+            { name: "烧碱 (NaOH)", correctCategory: "碱" },
+            { name: "纯碱 (Na₂CO₃)", correctCategory: "盐" },
+            { name: "小苏打 (NaHCO₃)", correctCategory: "盐" },
+            { name: "熟石灰 (Ca(OH)₂)", correctCategory: "碱" },
+            { name: "生石灰 (CaO)", correctCategory: "氧化物" },
+            { name: "干冰 (CO₂)", correctCategory: "氧化物" },
+            { name: "水 (H₂O)", correctCategory: "氧化物" },
+            { name: "二氧化碳 (CO₂)", correctCategory: "氧化物" },
+            { name: "硫酸 (H₂SO₄)", correctCategory: "酸" },
+            { name: "盐酸 (HCl)", correctCategory: "酸" },
+            { name: "氢氧化钠 (NaOH)", correctCategory: "碱" },
+            { name: "氢氧化钙 (Ca(OH)₂)", correctCategory: "碱" },
+            { name: "碳酸钠 (Na₂CO₃)", correctCategory: "盐" },
+            { name: "碳酸氢钠 (NaHCO₃)", correctCategory: "盐" },
+            { name: "氯化钠 (NaCl)", correctCategory: "盐" },
+            { name: "一水合氨 (NH₃·H₂O)", correctCategory: "碱" },
+            { name: "硝酸 (HNO₃)", correctCategory: "酸" },
+            { name: "氢氧化钾 (KOH)", correctCategory: "碱" }
+        ];
+
+        // 游戏状态变量
+        let currentGroupQuestions = [];    // 当前组的5道题
+        let score = 0;
+        let correctCount = 0;
+        let incorrectCount = 0;
+        let autoNextTimeout = null;
+        let currentQuestionAnswered = false;  // 当前题是否已结束（答对或已答错改正后进入下一题）
+        let hasMadeMistake = false;           // 当前题是否犯过错（即选过错误选项）
+        let selectedOptions = new Set();
+        let gameTimer = null;
+        let elapsedSeconds = 0;
+        
+        // DOM元素
+        const currentQuestionElement = document.getElementById('current-question');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackElement = document.getElementById('feedback');
+        const scoreElement = document.getElementById('score');
+        const correctCountElement = document.getElementById('correct-count');
+        const incorrectCountElement = document.getElementById('incorrect-count');
+        const questionsCountElement = document.getElementById('questions-count');
+        const leftPawElement = document.getElementById('left-paw');
+        const rightPawElement = document.getElementById('right-paw');
+        const expressionTextElement = document.getElementById('expression-text');
+        const progressFillElement = document.getElementById('progress-fill');
+        const progressTextElement = document.getElementById('progress-text');
+        const autoNextNoticeElement = document.getElementById('auto-next-notice');
+        const timerValueElement = document.getElementById('timer-value');
+        const victoryContainer = document.getElementById('victory-container');
+        const victoryScoreElement = document.getElementById('victory-score');
+        const victoryMessageElement = document.getElementById('victory-message');
+        const continueButton = document.getElementById('continue-btn');
+        
+        // 初始化新的一组
+        function initNewGroup() {
+            // 重置状态
+            score = 0;
+            correctCount = 0;
+            incorrectCount = 0;
+            currentQuestionAnswered = false;
+            hasMadeMistake = false;
+            selectedOptions.clear();
+            
+            // 隐藏胜利弹窗
+            victoryContainer.classList.remove('show');
+            
+            // 从所有题目中随机抽取5道不重复的题作为当前组
+            currentGroupQuestions = getRandomQuestions(5);
+            
+            // 重置计时器
+            elapsedSeconds = 0;
+            updateTimerDisplay();
+            if (gameTimer) {
+                clearInterval(gameTimer);
+            }
+            gameTimer = setInterval(updateTimer, 1000);
+            
+            // 更新统计信息
+            updateStats();
+            updateProgress();
+            
+            // 加载第一题
+            loadNextQuestion();
+            
+            // 重置小猫状态
+            resetCatExpression();
+        }
+        
+        // 随机抽取不重复的题目
+        function getRandomQuestions(count) {
+            const shuffled = [...allQuestions];
+            // Fisher-Yates 洗牌
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled.slice(0, count);
+        }
+        
+        // 加载下一题（从 currentGroupQuestions 中按顺序取）
+        function loadNextQuestion() {
+            // 清除之前的自动跳转定时器
+            if (autoNextTimeout) {
+                clearTimeout(autoNextTimeout);
+                autoNextTimeout = null;
+            }
+            
+            // 重置当前题目状态
+            currentQuestionAnswered = false;
+            hasMadeMistake = false;
+            selectedOptions.clear();
+            feedbackElement.textContent = "请选择一个选项";
+            feedbackElement.className = "feedback";
+            autoNextNoticeElement.textContent = "答对后将自动进入下一题";
+            autoNextNoticeElement.style.color = "#4b6cb7";
+            
+            // 重置小猫状态
+            resetCatExpression();
+            
+            // 计算当前已答题数
+            const answeredCount = correctCount + incorrectCount;
+            if (answeredCount >= currentGroupQuestions.length) {
+                // 所有题已完成
+                endGroup();
+                return;
+            }
+            
+            // 获取当前题目（按顺序：第 answeredCount 题）
+            const currentQuestion = currentGroupQuestions[answeredCount];
+            
+            // 设置当前题目
+            currentQuestionElement.textContent = currentQuestion.name;
+            
+            // 清空选项容器
+            optionsContainer.innerHTML = '';
+            
+            // 创建四个类别选项（随机顺序）
+            const categories = ["酸", "碱", "盐", "氧化物"];
+            const shuffledCategories = shuffleArray([...categories]);
+            
+            shuffledCategories.forEach((category, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'option';
+                optionElement.textContent = category;
+                optionElement.dataset.correct = (category === currentQuestion.correctCategory).toString();
+                optionElement.dataset.optionId = index;
+                
+                optionElement.addEventListener('click', () => selectOption(optionElement));
+                optionsContainer.appendChild(optionElement);
+            });
+            
+            // 更新进度
+            updateProgress();
+        }
+        
+        // 打乱数组顺序
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+        
+        // 选择选项
+        function selectOption(selectedOption) {
+            // 如果当前题目已经结束（已答对或已改正），不再处理选择
+            if (currentQuestionAnswered) return;
+            
+            const optionId = selectedOption.dataset.optionId;
+            const isCorrect = selectedOption.dataset.correct === 'true';
+            
+            // 标记已选择的选项（用于禁用同一选项的重复点击？但这里我们允许再次点击但无额外效果）
+            if (selectedOptions.has(optionId)) {
+                // 同一个选项不能重复点击（避免重复计数）
+                return;
+            }
+            selectedOptions.add(optionId);
+            
+            // 显示选中效果
+            if (isCorrect) {
+                selectedOption.classList.add('correct');
+            } else {
+                selectedOption.classList.add('incorrect');
+            }
+            
+            // 判断是否正确
+            if (isCorrect) {
+                // 答对的情况
+                if (!hasMadeMistake) {
+                    // 没有犯过错，正常得分
+                    score += 10;
+                    correctCount++;
+                    feedbackElement.textContent = "真棒！";
+                    feedbackElement.className = "feedback correct-feedback";
+                    
+                    // 小猫高兴：举爪和笑脸
+                    leftPawElement.style.opacity = "1";
+                    rightPawElement.style.opacity = "1";
+                    expressionTextElement.textContent = "✧◝(⁰▿⁰)◜✧";
+                } else {
+                    // 之前犯过错，不得分，但标记题目已答对
+                    feedbackElement.textContent = "已改正，但不得分";
+                    feedbackElement.className = "feedback";
+                    
+                    // 小猫表情？可以显示一般表情
+                    expressionTextElement.textContent = "^_^";
+                }
+                
+                // 标记当前题目已结束
+                currentQuestionAnswered = true;
+                
+                // 自动进入下一题（1秒后）
+                autoNextNoticeElement.textContent = "即将自动进入下一题...";
+                autoNextNoticeElement.style.color = "#2ecc71";
+                autoNextTimeout = setTimeout(() => {
+                    loadNextQuestion();
+                }, 1000);
+            } else {
+                // 答错的情况
+                if (!hasMadeMistake) {
+                    // 第一次犯错，记录错误
+                    hasMadeMistake = true;
+                    incorrectCount++;
+                    feedbackElement.textContent = "答错了，请重新选择";
+                    feedbackElement.className = "feedback incorrect-feedback";
+                    
+                    // 小猫失望：不举爪和沮丧表情
+                    expressionTextElement.textContent = "(；´д｀)ゞ";
+                    
+                    // 提示可以继续选择
+                    autoNextNoticeElement.textContent = "请选择其他选项";
+                    autoNextNoticeElement.style.color = "#e74c3c";
+                } else {
+                    // 已经犯过错，再次选错，不计入错误次数，只提示
+                    feedbackElement.textContent = "还是不对，请继续尝试";
+                    feedbackElement.className = "feedback incorrect-feedback";
+                    
+                    // 小猫表情继续沮丧
+                    expressionTextElement.textContent = "(；´д｀)ゞ";
+                    
+                    // 提示保持不变
+                    autoNextNoticeElement.textContent = "请选择其他选项";
+                    autoNextNoticeElement.style.color = "#e74c3c";
+                }
+            }
+            
+            updateStats();
+        }
+        
+        // 重置小猫表情
+        function resetCatExpression() {
+            leftPawElement.style.opacity = "0";
+            rightPawElement.style.opacity = "0";
+            expressionTextElement.textContent = "^_^";
+        }
+        
+        // 更新统计信息
+        function updateStats() {
+            const totalQuestions = currentGroupQuestions.length;
+            const answeredQuestions = correctCount + incorrectCount;
+            
+            scoreElement.textContent = score;
+            correctCountElement.textContent = correctCount;
+            incorrectCountElement.textContent = incorrectCount;
+            questionsCountElement.textContent = `${answeredQuestions}/${totalQuestions}`;
+        }
+        
+        // 更新进度条
+        function updateProgress() {
+            const totalQuestions = currentGroupQuestions.length;
+            const answeredQuestions = correctCount + incorrectCount;
+            const progressPercentage = (answeredQuestions / totalQuestions) * 100;
+            
+            progressFillElement.style.width = `${progressPercentage}%`;
+            progressTextElement.textContent = `第${answeredQuestions}题，共${totalQuestions}题`;
+        }
+        
+        // 更新计时器
+        function updateTimer() {
+            elapsedSeconds++;
+            updateTimerDisplay();
+        }
+        
+        // 更新计时器显示
+        function updateTimerDisplay() {
+            const minutes = Math.floor(elapsedSeconds / 60);
+            const seconds = elapsedSeconds % 60;
+            timerValueElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+        
+        // 结束当前组
+        function endGroup() {
+            // 停止计时器
+            if (gameTimer) {
+                clearInterval(gameTimer);
+                gameTimer = null;
+            }
+            
+            currentQuestionElement.textContent = "一组完成！";
+            optionsContainer.innerHTML = '<div class="option" style="pointer-events: none; background-color: #f8f9fa;">恭喜完成本组题目</div>';
+            
+            // 设置胜利弹窗内容
+            victoryScoreElement.textContent = `得分：${score}分`;
+            
+            // 根据得分设置不同的鼓励信息（满分50分）
+            if (score >= 40) { // 80%以上正确
+                victoryMessageElement.textContent = "小猫为你骄傲！你是化学天才！";
+            } else if (score >= 30) { // 60%以上正确
+                victoryMessageElement.textContent = "小猫为你骄傲！做得不错！";
+            } else {
+                victoryMessageElement.textContent = "继续加油哦！下次会更好！";
+            }
+            
+            // 显示胜利弹窗
+            setTimeout(() => {
+                victoryContainer.classList.add('show');
+            }, 500);
+        }
+        
+        // 继续游戏按钮事件（再来一组）
+        continueButton.addEventListener('click', function() {
+            initNewGroup();
+        });
+        
+        // 初始化第一组
+        window.addEventListener('DOMContentLoaded', function() {
+            initNewGroup();
+        });
+        
+        // 添加一些动画效果
+        document.addEventListener('DOMContentLoaded', function() {
+            // 小猫爪子轻微动画
+            setInterval(() => {
+                if (leftPawElement.style.opacity === "1") {
+                    leftPawElement.style.transform = `rotate(${15 + Math.random() * 10}deg)`;
+                    rightPawElement.style.transform = `rotate(${-15 - Math.random() * 10}deg)`;
+                }
+            }, 800);
+            
+            // 胜利弹窗中小猫图标动画
+            const victoryCatIcon = document.querySelector('.victory-cat i');
+            if (victoryCatIcon) {
+                setInterval(() => {
+                    victoryCatIcon.style.transform = `scale(${1 + Math.random() * 0.1})`;
+                }, 1500);
+            }
+        });
+    </script>
+</body>
+</html>
